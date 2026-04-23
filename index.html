@@ -3,664 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test de Personalidad: ¿Qué Ajolote Eres?</title>
+    <title>Reto de Infiltración</title>
     <style>
-        :root {
-            --pink-main: #FF69B4; /* Rosa Ajolote Principal */
-            --pink-light: #FFE4E1; /* Rosa Claro Pálido */
-            --pink-dark: #FF1493; /* Rosa Fuerte/Brillante */
-            --blue-water: #E0FFFF; /* Azul Agua Muy Claro */
-            --blue-dark: #008B8B; /* Azul Oscuro Agua */
-            --text-dark: #333;
-            --text-light: #777;
-            --white: #fff;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f8ff; /* Fondo general azul muy pálido */
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(224, 255, 255, 0.5) 0%, rgba(224, 255, 255, 0) 20%),
-                radial-gradient(circle at 90% 80%, rgba(255, 228, 225, 0.5) 0%, rgba(255, 228, 225, 0) 20%);
+        /* 1. Fondo totalmente negro y cursor */
+        body, html {
             margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        /* Contenedor Principal del Test */
-        .test-container {
-            max-width: 700px;
+            padding: 0;
             width: 100%;
-            background: var(--white);
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            height: 100%;
+            background-color: #000;
             overflow: hidden;
-            border: 4px solid var(--pink-light);
-            position: relative;
+            font-family: 'Courier New', Courier, monospace;
         }
 
-        /* Cabecera con Degradado y Animación */
-        .test-header {
-            background: linear-gradient(135deg, var(--pink-main), var(--pink-dark));
-            color: var(--white);
-            padding: 30px;
-            text-align: center;
-            position: relative;
+        /* 2. El efecto de Linterna (Gradiente Radial) */
+        #flashlight {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none; /* Permite hacer clic a través de la capa */
+            background: radial-gradient(
+                circle 100px at center,
+                transparent 0%,
+                rgba(0, 0, 0, 0.98) 100%
+            );
+            z-index: 10;
         }
 
-        .test-header h1 {
-            margin: 0;
-            font-size: 2.2em;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-
-        .test-header p {
-            margin: 10px 0 0;
-            opacity: 0.9;
-            font-size: 1.1em;
-        }
-
-        /* Icono de Ajolote Flotante en la Cabecera */
-        .header-axolotl {
+        /* 3. El Tesoro Oculto */
+        #tesoro {
             position: absolute;
-            top: 10px;
-            right: 20px;
-            font-size: 3em;
-            animation: float 3s ease-in-out infinite;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            z-index: 5;
+            display: block;
         }
 
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        /* Contenido del Test */
-        .test-content {
-            padding: 30px;
-            position: relative;
-        }
-
-        /* Decoración de Burbujas de Fondo */
-        .burbujas {
-            position: absolute;
+        /* 4. Pantalla de Victoria */
+        #victory-screen {
+            display: none;
+            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            overflow: hidden;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .burbuja {
-            position: absolute;
-            background: rgba(224, 255, 255, 0.6);
-            border-radius: 50%;
-            animation: bubble-up infinite linear;
-        }
-
-        @keyframes bubble-up {
-            0% { transform: translateY(100%) scale(0.5); opacity: 0; }
-            50% { opacity: 1; }
-            100% { transform: translateY(-100px) scale(1); opacity: 0; }
-        }
-
-        /* Estilos de las Preguntas */
-        .pregunta-item {
-            margin-bottom: 25px;
-            border-bottom: 2px solid var(--blue-water);
-            padding-bottom: 20px;
-            z-index: 1;
-            position: relative;
-        }
-
-        .pregunta-item:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-        }
-
-        .pregunta-titulo {
-            font-size: 1.2em;
-            font-weight: bold;
-            color: var(--blue-dark);
-            margin-bottom: 15px;
-            display: flex;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ff0000, #00ff00);
+            background-size: 400% 400%;
+            animation: gradientBG 5s ease infinite;
+            justify-content: center;
             align-items: center;
-        }
-
-        .pregunta-titulo span {
-            margin-right: 10px;
-            font-size: 1.3em;
-        }
-
-        /* Estilos de las Opciones */
-        .opciones {
-            display: flex;
             flex-direction: column;
-            gap: 12px;
-            padding-left: 20px;
+            z-index: 20;
+            color: white;
+            text-shadow: 2px 2px 10px #000;
         }
 
-        .opcion-label {
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            background: var(--blue-water);
-            padding: 12px 18px;
-            border-radius: 12px;
-            transition: all 0.2s ease;
-            border: 2px solid transparent;
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
-        .opcion-label:hover {
-            background: var(--pink-light);
-            border-color: var(--pink-main);
-            transform: translateX(5px);
+        /* Créditos en la esquina */
+        .credits {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #333;
+            z-index: 30;
         }
 
-        /* Ocultar el input radio real */
-        .opcion-label input[type="radio"] {
-            display: none;
-        }
-
-        /* Crear el radio button personalizado */
-        .radio-custom {
-            width: 22px;
-            height: 22px;
-            border: 2px solid var(--blue-dark);
-            border-radius: 50%;
-            margin-right: 15px;
-            position: relative;
-            background: var(--white);
-            transition: all 0.2s;
-        }
-
-        /* Efecto cuando está seleccionado */
-        .opcion-label input[type="radio"]:checked + .radio-custom {
-            border-color: var(--pink-main);
-            background-color: var(--pink-main);
-        }
-
-        .opcion-label input[type="radio"]:checked + .radio-custom::after {
-            content: '🌸'; /* Icono dentro del radio */
-            position: absolute;
-            font-size: 0.9em;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        /* Texto de la opción */
-        .opcion-texto {
-            color: var(--text-dark);
-            font-size: 1em;
-        }
-
-        /* Pie de página y Botón */
-        .test-footer {
-            text-align: center;
-            margin-top: 35px;
-            padding-bottom: 10px;
-        }
-
-        .boton-resultado {
-            background: var(--pink-dark);
-            color: var(--white);
-            border: none;
-            padding: 18px 40px;
-            font-size: 1.2em;
-            font-weight: bold;
-            border-radius: 40px;
-            cursor: pointer;
-            box-shadow: 0 6px 15px rgba(255, 20, 147, 0.4);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .boton-resultado:hover {
-            background: var(--pink-main);
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.5);
-        }
-
-        .boton-resultado:active {
-            transform: translateY(-1px);
-        }
-
-        /* Estilos del Resultado */
-        .seccion-resultado {
-            display: none; /* Oculto por defecto */
-            margin-top: 30px;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            background: var(--blue-water);
-            border: 3px solid var(--pink-light);
-            animation: fadeIn 0.5s ease-in;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .resultado-card {
-            margin-top: 20px;
-        }
-
-        .icono-ajolote-res {
-            font-size: 5em;
-            display: block;
-            margin-bottom: 15px;
-            animation: heartBeat 1s ease-in-out;
-        }
-
-        @keyframes heartBeat {
-            0% { transform: scale(1); }
-            14% { transform: scale(1.1); }
-            28% { transform: scale(1); }
-            42% { transform: scale(1.1); }
-            70% { transform: scale(1); }
-        }
-
-        .tipo-ajolote {
-            font-size: 1.8em;
-            font-weight: bold;
-            color: var(--pink-dark);
-            margin-bottom: 15px;
-            display: block;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .desc-ajolote {
-            color: var(--text-dark);
-            line-height: 1.6;
-            font-size: 1.1em;
-            max-width: 90%;
-            margin: 0 auto;
-        }
-
+        h1 { font-size: 3rem; margin-bottom: 20px; }
+        img.celebracion { width: 300px; border-radius: 15px; }
     </style>
 </head>
 <body>
 
-    <div class="test-container">
-        <div class="test-header">
-            <h1>Test de Personalidad</h1>
-            <p>¿Qué tipo de ajolote eres?</p>
-            <div class="header-axolotl">🌸</div>
-        </div>
+    <div id="flashlight"></div>
+    
+    <img src="tesoro.png" id="tesoro" alt="tesoro">
 
-        <div class="test-content">
-            <div class="burbujas">
-                <div class="burbuja" style="width:20px; height:20px; left:10%; animation-duration:4s;"></div>
-                <div class="burbuja" style="width:10px; height:10px; left:30%; animation-duration:5s; animation-delay:1s;"></div>
-                <div class="burbuja" style="width:15px; height:15px; left:50%; animation-duration:3s; animation-delay:2s;"></div>
-                <div class="burbuja" style="width:25px; height:25px; left:70%; animation-duration:6s; animation-delay:0.5s;"></div>
-                <div class="burbuja" style="width:12px; height:12px; left:90%; animation-duration:4s; animation-delay:1.5s;"></div>
-            </div>
-
-            <form id="testAjoloteForm">
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>🌱</span> 1. ¿Qué estación del año prefieres?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p1" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Primavera (colores suaves y flores)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p1" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Verano (mucha luz y calor)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p1" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Otoño (tranquilidad y frescor)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p1" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Invierno (agua fría y paz)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>💆‍♂️</span> 2. ¿Cuál es tu color de pelo ideal?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p2" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Castaño o Rubio</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p2" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Dorado o muy claro</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p2" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Negro o muy oscuro</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p2" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Un color fantasía (rosa, azul...)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>🎧</span> 3. ¿Qué tipo de música prefieres?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p3" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Pop o música alegre</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p3" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Rock o algo con mucha energía</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p3" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Lo-fi, Jazz o algo para relajarme</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p3" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Cumbias, Salsas o algo para bailar</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>🎬</span> 4. ¿Qué género de películas te gusta?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p4" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Romance o Comedia</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p4" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Acción o Ficción</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p4" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Suspenso o Terror</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p4" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Fantasía y Animación</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>🧑‍🤝‍🧑</span> 5. ¿Cómo te describes en un grupo de amigos?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p5" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">El que siempre está sonriendo</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p5" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">El líder o con más energía</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p5" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Tímido que observa</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p5" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Creativo con ideas raras</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>🎨</span> 6. ¿Qué prefieres: colores cálidos o fríos?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p6" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Cálidos (Rosa, naranja)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p6" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Brillantes (Amarillo, dorado)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p6" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Oscuros (Negro, gris)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p6" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Fríos (Azul, morado)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>🏞️</span> 7. ¿Cuál es tu hábitat ideal?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p7" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Un jardín con un estanque</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p7" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Una playa iluminada</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p7" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Cueva tranquila y fresca</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p7" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Acuario con luces y plantas</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>🐾</span> 8. En cuanto a animales, ¿qué prefieres?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p8" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Felinos (elegantes)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p8" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Caninos (leales)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p8" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Reptiles (misteriosos)</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p8" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Anfibios (¡obvio!)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>⚡</span> 9. ¿Cuál es tu nivel de energía diario?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p9" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Moderado, activo y descanso</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p9" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">¡Muy alto! No puedo estar quieto</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p9" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Bajo, prefiero cama o sillón</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p9" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Cambiante, depende del día</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pregunta-item">
-                    <div class="pregunta-titulo"><span>💖</span> 10. Si fueras ajolote, ¿dónde estarías?</div>
-                    <div class="opciones">
-                        <label class="opcion-label">
-                            <input type="radio" name="p10" value="A" required>
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Flotando cerca de la superficie</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p10" value="B">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Nadando de un lado a otro</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p10" value="C">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Escondido debajo de una piedra</span>
-                        </label>
-                        <label class="opcion-label">
-                            <input type="radio" name="p10" value="D">
-                            <span class="radio-custom"></span>
-                            <span class="opcion-texto">Jugando con las burbujas</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="test-footer">
-                    <button type="button" class="boton-resultado" onclick="calcularResultado()">✨ ¡Ver mi Ajolote Ideal! ✨</button>
-                </div>
-            </form>
-
-            <div id="seccionResultado" class="seccion-resultado">
-                <h3>🧬 Tu resultado es...</h3>
-                <div id="resCard" class="resultado-card">
-                    <span id="resIcon" class="icono-ajolote-res"></span>
-                    <span id="resTipo" class="tipo-ajolote"></span>
-                    <p id="resDesc" class="desc-ajolote"></p>
-                </div>
-                <div class="test-footer">
-                    <button type="button" class="boton-resultado" style="background: var(--blue-dark); margin-top:20px; padding:12px 25px; font-size:1em;" onclick="reiniciarTest()">🔄 Volver a intentar</button>
-                </div>
-            </div>
-
-        </div>
+    <div id="victory-screen">
+        <h1>¡Nivel Hacker Superado!</h1>
+        <img src="celebración.gif" class="celebracion" alt="Celebración">
     </div>
 
+    <div class="credits">Maximiliano Pérez Ruiz Esparza</div>
+
     <script>
-        function calcularResultado() {
-            var form = document.getElementById('testAjoloteForm');
-            var resultadoDiv = document.getElementById('seccionResultado');
-            var inputs = form.getElementsByTagName('input');
+        const flashlight = document.getElementById('flashlight');
+        const tesoro = document.getElementById('tesoro');
+        const victoryScreen = document.getElementById('victory-screen');
+
+        // Lógica de la linterna: Seguir al mouse
+        window.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            flashlight.style.background = `radial-gradient(circle 120px at ${x}px ${y}px, transparent 0%, rgba(0, 0, 0, 0.99) 100%)`;
+        });
+
+        // Lógica para esconder el tesoro en una posición aleatoria
+        function posicionarTesoro() {
+            const maxX = window.innerWidth - 100;
+            const maxY = window.innerHeight - 100;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
             
-            // Contadores de letras
-            var conteo = { A: 0, B: 0, C: 0, D: 0 };
-            var preguntasRespondidas = 0;
-
-            for (var i = 0; i < inputs.length; i++) {
-                if (inputs[i].type === 'radio' && inputs[i].checked) {
-                    conteo[inputs[i].value]++;
-                    preguntasRespondidas++;
-                }
-            }
-
-            // Validación: Asegurar que todas estén respondidas
-            if (preguntasRespondidas < 10) {
-                alert("🌊 Por favor, responde a todas las preguntas para que el espíritu del ajolote pueda decidir. ✨");
-                return;
-            }
-
-            // Encontrar la letra con mayor conteo
-            var maxConteo = 0;
-            var letraMayor = '';
-            
-            for (var letra in conteo) {
-                if (conteo[letra] > maxConteo) {
-                    maxConteo = conteo[letra];
-                    letraMayor = letra;
-                }
-            }
-
-            // Definir los resultados detallados
-            var resultados = {
-                A: {
-                    icono: '🌸',
-                    tipo: 'Ajolote Leucístico (Rosa)',
-                    desc: 'Eres una persona tierna, amigable y que transmite mucha paz. Tu dulzura natural hace que la gente se sienta muy cómoda a tu alrededor. Eres, sin duda, el alma más reconfortante del grupo, como un adorable ajolote rosado que alegra el estanque con su simple presencia.'
-                },
-                B: {
-                    icono: '☀️',
-                    tipo: 'Ajolote Dorado',
-                    desc: 'Eres brillante, enérgico y te encanta destacar por tu positividad. Tienes una personalidad radiante que ilumina a todos los que te rodean. Eres como ese ajolote que brilla bajo el sol en Xochimilco, siempre activo y lleno de vida.'
-                },
-                C: {
-                    icono: '🌚',
-                    tipo: 'Ajolote Silvestre (Oscuro)',
-                    desc: 'Eres misterioso, inteligente, observador y prefieres la calma y la tranquilidad. No necesitas ser el centro de atención para ser alguien muy importante y especial. Al igual que el ajolote original de los canales, tu profundidad es tu mayor virtud.'
-                },
-                D: {
-                    icono: '💎',
-                    tipo: 'Ajolote Albino o Especial',
-                    desc: 'Eres una persona creativa, única y con un toque excéntrico y especial. Siempre ves el mundo de una forma diferente al resto y te gusta romper las reglas establecidas. Eres la rareza hermosa del estanque, un ajolote que todos quieren admirar por su singularidad.'
-                }
-            };
-
-            // Actualizar el DOM con el resultado
-            var resultado = resultados[letraMayor];
-            document.getElementById('resIcon').innerText = resultado.icono;
-            document.getElementById('resTipo').innerText = resultado.tipo;
-            document.getElementById('resDesc').innerText = resultado.desc;
-
-            // Ocultar formulario y mostrar resultado con animación
-            form.style.display = 'none';
-            resultadoDiv.style.display = 'block';
-            window.scrollTo(0, 0); // Subir la pantalla para ver el resultado
+            tesoro.style.left = randomX + 'px';
+            tesoro.style.top = randomY + 'px';
         }
 
-        function reiniciarTest() {
-            document.getElementById('testAjoloteForm').reset();
-            document.getElementById('testAjoloteForm').style.display = 'block';
-            document.getElementById('seccionResultado').style.display = 'none';
-        }
+        // Evento al encontrar y hacer clic en el tesoro
+        tesoro.addEventListener('click', () => {
+            victoryScreen.style.display = 'flex';
+            flashlight.style.display = 'none';
+        });
+
+        // Inicializar posición
+        posicionarTesoro();
     </script>
 </body>
 </html>
